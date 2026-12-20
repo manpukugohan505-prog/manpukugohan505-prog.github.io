@@ -88,7 +88,20 @@ nav button.on{background:var(--accent);color:var(--accent-ink)}
 .townhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 10px}
 .townname{font-weight:900;font-size:1.2rem}
 #ground{margin-top:12px;border-radius:22px;padding:10px;background:linear-gradient(var(--grass),var(--grass2));border:2px solid var(--line);box-shadow:var(--shadow)}
-#plots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#ground{perspective:900px;overflow:hidden;padding:0;height:min(96vw,400px);display:flex;align-items:center;justify-content:center}
+#plots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;width:min(68vw,280px);flex:none;transform-style:preserve-3d;
+  transform:rotateX(54deg) rotateZ(45deg);padding:10px;border-radius:18px;background:rgba(255,255,255,.18);
+  box-shadow:6px 6px 0 #6f9c5a,12px 12px 0 #5f8a4c,18px 18px 0 #517a41,26px 26px 22px rgba(0,0,0,.28)}
+.plot{transform-style:preserve-3d;box-shadow:2px 2px 0 rgba(0,0,0,.14),4px 4px 0 rgba(0,0,0,.10)}
+.plot .bd{display:flex;flex-direction:column;align-items:center;transform-origin:50% 85%;transform:rotateZ(-45deg) rotateX(-54deg) translateZ(2px) scale(1.05);pointer-events:none;
+  filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
+.plot.locked .bd,.plot .plus{filter:none}
+.plot .bd.flat{transform:rotateZ(-45deg) rotateX(-54deg) scale(.9)}
+.plot.built .bd{animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:rotateZ(-45deg) rotateX(-54deg) translateZ(2px) scale(1.05) translateY(-2px)}}
+@media (prefers-reduced-motion:reduce){.plot.built .bd{animation:none}}
+.plot .lv{transform:rotateZ(-45deg) rotateX(-54deg);transform-origin:0 0;top:4px;left:4px;font-size:.7rem}
+.plot img.res{width:40%;right:-6px;bottom:-6px;transform:rotateZ(-45deg) rotateX(-54deg);transform-origin:100% 100%}
 .plot{aspect-ratio:1;border-radius:14px;border:2px dashed rgba(0,0,0,.2);background:var(--plot);display:flex;flex-direction:column;
   align-items:center;justify-content:center;font-size:1.7rem;line-height:1.1;position:relative;cursor:pointer;padding:0;color:#3b2f2f}
 .plot.locked{background:rgba(0,0,0,.16);border-style:solid;border-color:rgba(0,0,0,.08);font-size:1rem;color:#fff}
@@ -192,7 +205,7 @@ nav button.on{background:var(--accent);color:var(--accent-ink)}
 var ADS_ENABLED=false;
 var AdHooks={banner:function(){},interstitial:function(){},rewarded:function(cb){if(cb)cb(false)}};
 
-var KEY='nekomachi-v1', MAXL=100, G=5;
+var KEY='nekomachi-v1', MAXL=200, G=5;
 var mem=null;
 
 /* ---- data ---- */
@@ -364,8 +377,10 @@ function lvParams(L){
   if(L<=16)return {n:3,k:24+(L-8)*2};
   if(L<=30)return {n:4,k:24+(L-16)*3};
   if(L<=50)return {n:4,k:66+(L-30)*2};
-  return {n:5,k:60+(L-50)*2};
+  if(L<=100)return {n:5,k:60+(L-50)*2};
+  return {n:5,k:Math.min(160+(L-100),260)};
 }
+function rewardMul(L){return 1+0.05*(L-1)}
 function starsFor(m,k){return m<=Math.ceil(k*1.5)+4?3:(m<=k*3+8?2:1)}
 function nb(i){
   var n=P.n,x=i%n,y=(i/n)|0,r=[];
@@ -461,7 +476,7 @@ function renderPuzzleHead(){
   $('prev').disabled=L<=1;
   $('next').disabled=L>=S.maxLevel;
   $('mv').textContent=P.moves;
-  $('goal').textContent=P.n+'×'+P.n+'・★3は '+(Math.ceil(P.k*1.5)+4)+'手いない';
+  $('goal').textContent=P.n+'×'+P.n+'・★3は '+(Math.ceil(P.k*1.5)+4)+'手いない・ごほうび ×'+rewardMul(L).toFixed(1);
 }
 function startLevel(L){
   L=Math.max(1,Math.min(L,Math.min(S.maxLevel,MAXL)));
@@ -475,7 +490,7 @@ function startLevel(L){
 function win(){
   P.won=true;clearHint();
   var st=starsFor(P.moves,P.k),first=!(S.stars[P.level]>0);
-  var reward=Math.round((8+st*4+(P.n-3)*8+Math.floor(P.level/4))*(first?1:.5));
+  var reward=Math.round((8+st*4+(P.n-3)*8+Math.floor(P.level/4))*rewardMul(P.level)*(first?1:.5));
   S.stars[P.level]=Math.max(S.stars[P.level]||0,st);
   S.fish+=reward;S.clears++;
   var unlockedNext=false;
@@ -537,12 +552,12 @@ function renderTown(){
   for(var i=0;i<G*G;i++){
     var pl=S.plots[i];
     if(pl){
-      h+='<button class="plot built" data-i="'+i+'" aria-label="'+B[pl.b].n+' レベル'+pl.lv+'"><span class="lv">Lv'+pl.lv+'</span>'+B[pl.b].e+
+      h+='<button class="plot built" data-i="'+i+'" aria-label="'+B[pl.b].n+' レベル'+pl.lv+'"><span class="lv">Lv'+pl.lv+'</span><span class="bd">'+B[pl.b].e+'</span>'+
          '<img class="res" alt="" src="'+catURI(pl.cat)+'"></button>';
     }else if(isUnl(i)){
-      h+='<button class="plot" data-i="'+i+'" aria-label="空き地"><span class="plus">＋</span></button>';
+      h+='<button class="plot" data-i="'+i+'" aria-label="空き地"><span class="bd flat"><span class="plus">＋</span></span></button>';
     }else{
-      h+='<button class="plot locked" data-i="'+i+'" aria-label="ロックされた土地">🔒<small>🐟'+unlockCost()+'</small></button>';
+      h+='<button class="plot locked" data-i="'+i+'" aria-label="ロックされた土地"><span class="bd flat">🔒<small>🐟'+unlockCost()+'</small></span></button>';
     }
   }
   $('plots').innerHTML=h;
