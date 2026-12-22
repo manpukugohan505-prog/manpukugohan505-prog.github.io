@@ -1,8 +1,14 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "io.github.manpukugohan505_prog.twa",
-    "sha256_cert_fingerprints": ["6F:4F:CF:74:D3:C2:BC:40:D6:7F:0B:43:CF:38:0E:EF:3D:D2:78:5C:8B:F4:5B:40:AE:65:4A:72:78:15:BE:69"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.manpukugohan505_prog.twa",
+      "sha256_cert_fingerprints": [
+        "60:DA:17:8B:A8:20:B1:77:F6:54:9B:0A:D0:C1:AC:A8:E8:09:48:6C:54:2E:1E:34:33:D2:20:85:9D:98:52:A1",
+        "C8:DB:19:1E:C5:A1:59:AD:30:A7:89:EE:68:16:66:27:26:1D:D2:29:60:A3:C5:DD:5C:F6:07:78:4F:01:91:7E",
+        "B3:D7:A1:7D:03:5D:4A:1C:BE:5D:B8:3D:D0:5D:68:C2:FE:81:89:3C:EA:74:A9:03:46:66:23:48:0B:67:EF:2F"
+      ]
+    }
   }
-}]
+]
